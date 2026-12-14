@@ -1,5 +1,5 @@
-import { ALL_MACHINES } from "../../dictionaries/machines-dictionary/derived/all-machines.ts";
-import type { MachineId } from "../../dictionaries/machines-dictionary/types/machine-id.ts";
+import { ALL_MACHINES } from "../../dictionaries/machines/derived/all-machines.ts";
+import type { MachineId } from "../../dictionaries/machines/types/machine-id.ts";
 import { ConfigError } from "./internals/config-error.ts";
 import { createEnvReader } from "./internals/create-env-reader.ts";
 import { loadMachineConfig } from "./internals/load-machine-config.ts";

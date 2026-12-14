@@ -1,6 +1,6 @@
-import { MACHINES } from "../../../dictionaries/machines-dictionary/machines-dictionary.ts";
-import type { MachineId } from "../../../dictionaries/machines-dictionary/types/machine-id.ts";
-import { SourceKind } from "../../../dictionaries/machines-dictionary/types/source-kind.ts";
+import { MACHINES } from "../../../dictionaries/machines/machines-dictionary.ts";
+import type { MachineId } from "../../../dictionaries/machines/types/machine-id.ts";
+import { SourceKind } from "../../../dictionaries/machines/types/source-kind.ts";
 import type { MachineConfig } from "../types/config.ts";
 import type { EnvReader } from "../types/env-reader.ts";
 import { parseDisks } from "./parse-disks.ts";

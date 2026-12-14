@@ -1,0 +1,16 @@
+export enum EventKind {
+  ButlerStarted = "butler.started",
+  ServiceDown = "service.down",
+  ServiceUp = "service.up",
+  ServiceUnhealthy = "service.unhealthy",
+  ServiceHealthy = "service.healthy",
+  ServiceCrashLoop = "service.crash-loop",
+  ServiceControlled = "service.controlled",
+  DiskFilling = "disk.filling",
+  DiskRecovered = "disk.recovered",
+  VpnPeerConnected = "vpn.peer-connected",
+  VpnPeerDisconnected = "vpn.peer-disconnected",
+  BackupReport = "backup.report",
+  DockerUnreachable = "docker.unreachable",
+  DockerRecovered = "docker.recovered",
+}

@@ -1,4 +1,4 @@
-import type { MachineId } from "../../../dictionaries/machines-dictionary/types/machine-id.ts";
+import type { MachineId } from "../../../dictionaries/machines/types/machine-id.ts";
 
 interface DockerSourceConfig {
   dockerHost: string;

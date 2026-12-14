@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../src/core/config/internals/config-error.ts";
 import { parseDisks } from "../../src/core/config/internals/parse-disks.ts";
 import { loadConfig } from "../../src/core/config/load-config.ts";
-import { MachineId } from "../../src/dictionaries/machines-dictionary/types/machine-id.ts";
+import { MachineId } from "../../src/dictionaries/machines/types/machine-id.ts";
 
 const BASE_ENV = {
   DATABASE_URL: "mysql://u:p@db:3306/minisbutler",
