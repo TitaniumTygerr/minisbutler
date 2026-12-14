@@ -4,7 +4,6 @@ import type { Database } from "../../database/types/database.ts";
 import { floorToBucket } from "./floor-to-bucket.ts";
 import { BUCKET_SECONDS, ROLLUP_LOOKBACK_MS } from "./retention.ts";
 
-/** Idempotent : une tranche déjà présente est remplacée. */
 export const rollupSamples = async (db: Kysely<Database>, now: Date): Promise<void> => {
   const to = floorToBucket(now);
   const from = floorToBucket(new Date(now.getTime() - ROLLUP_LOOKBACK_MS));

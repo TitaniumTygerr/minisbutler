@@ -10,3 +10,5 @@ export const METRICS: Record<MetricName, MetricDefinition> = {
 };
 
 export const MACHINE_SUBJECT = "";
+export const DISK_SUBJECT_PREFIX = "disk:";
+export const SERVICE_SUBJECT_PREFIX = "service:";

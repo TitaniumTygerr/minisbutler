@@ -12,12 +12,10 @@ export class BackupManager {
     this.config = config;
   }
 
-  /** Pour ne pas renvoyer le dernier rapport après un redémarrage de MinisButler. */
   markAsSeen = (timestamp: Date | null): void => {
     this.lastSeen = timestamp?.getTime() ?? null;
   };
 
-  /** Pendant le reboot mensuel, le rapport attend que la machine soit relancée et à jour. */
   readNewReport = async (now: Date = new Date()): Promise<BackupReport | null> => {
     const raw = await readFile(this.config.reportPath, "utf8").catch(() => null);
     const report = raw === null ? null : parseBackupReport(raw);

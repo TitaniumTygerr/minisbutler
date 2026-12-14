@@ -28,7 +28,6 @@ const INITIAL_DELAY_MS = 5_000;
 const BACKUP_INITIAL_DELAY_MS = 30_000;
 const ROLLUP_INITIAL_DELAY_MS = 60_000;
 const PURGE_INITIAL_DELAY_MS = 2 * 60_000;
-/** Après une action manuelle, le changement d'état qui suit n'est pas une alerte. */
 const EXPECTED_CHANGE_WINDOW_MS = 3 * 60_000;
 const EVENTS_RETENTION_MS = 90 * 24 * 3_600_000;
 
@@ -140,7 +139,6 @@ export class MonitoringManager {
   private pollWireGuard = async (machine: Machine): Promise<void> => {
     const now = new Date();
     const changes = await machine.wireguard!.refresh(now);
-    // Le premier passage sert de référence : pas d'alerte pour les peers déjà connectés au démarrage.
     if (!this.wireguardBaselined.has(machine.id)) {
       this.wireguardBaselined.add(machine.id);
       return;
@@ -192,8 +190,6 @@ export class MonitoringManager {
   };
 
   private schedule = (name: string, intervalMs: number, task: () => Promise<void>, initialDelayMs: number): void => {
-    // Une source qui reste en panne (WireGuard arrêté, imprimante éteinte…) ne doit
-    // pas noyer les logs : un avertissement à la panne, une ligne au retour.
     let failing = false;
     const run = async (): Promise<void> => {
       await task();

@@ -11,7 +11,6 @@ interface CheckServiceOptions {
   expectedChange: boolean;
 }
 
-/** Un service vu pour la première fois sert de référence, sans alerte. */
 export const checkServiceStatus = (
   status: ServiceStatus,
   previous: ServiceState | undefined,

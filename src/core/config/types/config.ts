@@ -11,7 +11,6 @@ export interface DiskConfig {
 }
 
 export interface HostSourceConfig {
-  /** Dossier où sont montés proc/stat, proc/meminfo et sys/class/thermal. */
   root: string;
   disks: DiskConfig[];
 }

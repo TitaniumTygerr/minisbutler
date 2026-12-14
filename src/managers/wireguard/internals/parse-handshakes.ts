@@ -3,7 +3,6 @@ export interface Handshake {
   timestamp: number;
 }
 
-/** `wg` affiche 0 pour un peer jamais connecté. */
 export const parseHandshakes = (output: string): Handshake[] => {
   const handshakes: Handshake[] = [];
   for (const line of output.split("\n")) {

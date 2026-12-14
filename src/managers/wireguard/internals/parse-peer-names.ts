@@ -1,8 +1,4 @@
-/**
- * linuxserver/wireguard commente chaque bloc [Peer] par `# peer_<nom>`. On ne
- * lit que ces commentaires et les PublicKey : la clé privée du serveur ne sort
- * pas du conteneur.
- */
+/** linuxserver/wireguard nomme chaque peer par un commentaire `# peer_<nom>` au-dessus de son bloc [Peer]. */
 export const parsePeerNames = (config: string): Map<string, string> => {
   const names = new Map<string, string>();
   let currentName: string | null = null;

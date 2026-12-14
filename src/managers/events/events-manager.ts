@@ -30,7 +30,6 @@ export class EventsManager {
     this.emitter.emit(EVENT, { ...event, id });
   };
 
-  /** Renvoie la fonction de désabonnement. */
   subscribe = (listener: EventListener): () => void => {
     const safeListener = (event: StoredEvent): void => {
       try {
