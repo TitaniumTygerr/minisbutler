@@ -1,6 +1,6 @@
 import { HealthStatus } from "../../../../../commons/types/health-status.ts";
 import type { ServiceStatus } from "../../../../../commons/types/service-status.ts";
-import type { Level } from "../types/level.ts";
+import type { Level } from "../../../../../dictionaries/levels/types/level.ts";
 
 type ServiceLevel = Level | "off";
 

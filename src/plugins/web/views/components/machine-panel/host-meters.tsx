@@ -1,8 +1,8 @@
-import { formatUptime } from "../../../../../commons/helpers/format-uptime.ts";
 import { formatMem } from "../../../../../commons/helpers/format-mem.ts";
+import { formatUptime } from "../../../../../commons/helpers/format-uptime.ts";
 import type { HostOverview } from "../../../../../commons/types/host-overview.ts";
-import { percentLevel } from "../../../dictionaries/levels/derived/percent-level.ts";
-import { temperatureLevel } from "../../../dictionaries/levels/derived/temperature-level.ts";
+import { percentLevel } from "../../../../../dictionaries/levels/derived/percent-level.ts";
+import { temperatureLevel } from "../../../../../dictionaries/levels/derived/temperature-level.ts";
 import { formatNumber } from "../../../helpers/format-number.ts";
 import { Meter } from "../ui/meter.tsx";
 

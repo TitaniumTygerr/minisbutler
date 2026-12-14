@@ -1,14 +1,8 @@
 import { formatDateFr } from "../../../../commons/helpers/format-date-fr.ts";
 import { BackupStatus } from "../../../../commons/types/backup-report.ts";
-import { ServiceAction } from "../../../../commons/types/service-action.ts";
 import type { ButlerEvent } from "../../../../dictionaries/events/types/butler-event.ts";
 import { EventKind } from "../../../../dictionaries/events/types/event-kind.ts";
-
-const ACTION_VERBS: Record<ServiceAction, string> = {
-  [ServiceAction.Start]: "démarré",
-  [ServiceAction.Stop]: "arrêté",
-  [ServiceAction.Restart]: "redémarré",
-};
+import { ACTION_VERBS } from "../../../../dictionaries/service-actions/service-actions-dictionary.ts";
 
 type Describers = { [K in EventKind]: (event: ButlerEvent<K>) => string };
 

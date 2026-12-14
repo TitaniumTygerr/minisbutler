@@ -1,4 +1,4 @@
-import type { Level } from "../../../dictionaries/levels/types/level.ts";
+import type { Level } from "../../../../../dictionaries/levels/types/level.ts";
 
 interface MeterProps {
   label: string;

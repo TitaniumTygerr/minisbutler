@@ -1,11 +1,11 @@
 import { formatMem } from "../../../../../commons/helpers/format-mem.ts";
 import { ServiceAction } from "../../../../../commons/types/service-action.ts";
 import type { ServiceOverview } from "../../../../../commons/types/service-overview.ts";
-import { serviceLevel } from "../../../dictionaries/levels/derived/service-level.ts";
 import { formatNumber } from "../../../helpers/format-number.ts";
 import type { IconName } from "../ui/icon.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { StatusDot } from "../ui/status-dot.tsx";
+import { serviceLevel } from "./service-level.ts";
 
 const ACTION_LABELS: Record<ServiceAction, string> = {
   [ServiceAction.Start]: "Démarrer",
