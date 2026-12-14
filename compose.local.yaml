@@ -1,0 +1,87 @@
+name: minisbutler-local
+
+services:
+  db:
+    image: mariadb:11.8.8
+    container_name: minisbutler-db-local
+    environment:
+      MARIADB_ROOT_PASSWORD: dev-root-password
+      MARIADB_DATABASE: minisbutler
+      MARIADB_USER: minisbutler
+      MARIADB_PASSWORD: dev-password
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - minisbutler-local-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  socket-proxy:
+    image: wollomatic/socket-proxy:1
+    container_name: minisbutler-proxy-local
+    profiles: [app]
+    # Root en local : le socket Docker demande le groupe docker de la machine, et celui du tunnel n'est lisible que par son propriétaire.
+    user: "0:0"
+    environment:
+      SP_LISTENIP: 0.0.0.0
+      SP_PROXYCONTAINERNAME: minisbutler-proxy-local
+      SP_ALLOWHEALTHCHECK: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-proxy
+    healthcheck:
+      test: ["CMD", "./healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  app:
+    build: .
+    image: minisbutler:local
+    container_name: minisbutler-app-local
+    profiles: [app]
+    env_file: .env
+    environment:
+      PORT: "9000"
+      PUBLIC_URL: http://localhost:9000
+      DATABASE_URL: mysql://minisbutler:dev-password@db:3306/minisbutler
+      MINILAB_DOCKER_HOST: tcp://socket-proxy:2375
+      MINILAB_HOST_ROOT: /host
+      MINILAB_DISKS: Disque=/host/disk
+      MINILAB_BACKUP_REPORT: /host/backup-report/last-run.log
+      MINILAB_REBOOT_PENDING: /host/reboot/pending
+    volumes:
+      - /proc/stat:/host/proc/stat:ro
+      - /proc/meminfo:/host/proc/meminfo:ro
+      - /sys/class/thermal/thermal_zone0/temp:/host/sys/class/thermal/thermal_zone0/temp:ro
+      - .:/host/disk:ro
+      - /tmp/minisbutler/backup-report:/host/backup-report:ro
+      - /tmp/minisbutler/reboot:/host/reboot:ro
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      - default
+      - docker-proxy
+    depends_on:
+      db:
+        condition: service_healthy
+      socket-proxy:
+        condition: service_healthy
+    labels:
+      minilab.service: minisbutler
+      minilab.label: MinisButler
+      minilab.emoji: 🎩
+      minilab.category: interface
+      socket-proxy.allow.get: '(/containers/json|/containers/[\w.-]+/(json|stats)|/exec/[0-9a-f]+/json)'
+      socket-proxy.allow.post: '(/containers/[\w.-]+/(start|stop|restart)|/containers/wireguard/exec|/exec/[0-9a-f]+/start)'
+
+networks:
+  docker-proxy:
+    internal: true
+
+volumes:
+  minisbutler-local-db:

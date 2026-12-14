@@ -1,0 +1,21 @@
+# Surcouche de compose.local.yaml pour `npm run start:docker:sshtunnel` : l'app locale surveille le vrai minilab,
+# à travers un tunnel SSH vers son socket Docker (/tmp/minilab-docker.sock).
+services:
+  socket-proxy:
+    # Les labels de l'app sont sur le Docker local, pas sur celui du minilab : la liste blanche passe en variables.
+    environment: !override
+      SP_LISTENIP: 0.0.0.0
+      SP_ALLOWFROM: minisbutler-app-local
+      SP_ALLOWHEALTHCHECK: "true"
+      SP_ALLOW_GET: '(/containers/json|/containers/[\w.-]+/(json|stats)|/exec/[0-9a-f]+/json)'
+      SP_ALLOW_POST: '(/containers/[\w.-]+/(start|stop|restart)|/containers/wireguard/exec|/exec/[0-9a-f]+/start)'
+    volumes: !override
+      - /tmp/minilab-docker.sock:/var/run/docker.sock
+
+  app:
+    # /proc et les disques du minilab ne passent pas par le tunnel : mieux vaut des relevés vides que ceux de ce PC.
+    environment:
+      MINILAB_HOST_ROOT: /indisponible
+      MINILAB_DISKS: SSD=/indisponible/ssd
+      MINILAB_BACKUP_REPORT: /indisponible/last-run.log
+      MINILAB_REBOOT_PENDING: /indisponible/pending
