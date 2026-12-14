@@ -6,10 +6,5 @@ import type { User } from "../types/user.ts";
 
 export const rowToUser = (row: Selectable<UsersTable>, ownerId: string): User => ({
   discordId: row.discord_id,
-  username: row.username,
-  displayName: row.display_name,
-  avatar: row.avatar,
   role: row.discord_id === ownerId ? Role.Owner : (parseRole(row.role) ?? Role.Guest),
-  createdAt: row.created_at,
-  lastLoginAt: row.last_login_at,
 });
