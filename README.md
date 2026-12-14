@@ -16,11 +16,9 @@ The project is maintained. Questions are welcome in [GitHub issues](https://gith
 
 ## Why
 
-minilab-helper did its job: it told me when a service went down and let me start a game server from my phone. But it had grown into its limits. Its list of services was hardcoded, so every new service on MiniLab meant a change to the bot. It only lived in Discord, and it forgot everything: when something broke, I could see that it had broken, not what led to it.
+I want to know what's going on with my machines without having to go and look: be told when something breaks, see what led to it, and fix it from my phone or a browser.
 
-I tried adding Uptime Kuma and Dockge next to it, and removed them the same day: the bot already did more than both together. What I wanted was the bot, with a memory and a screen.
-
-MiniHub is also growing. MiniCraft joined, MiniGate is coming, and one day friends on the VPN should be able to see whether their game server is up. So MinisButler is built around machines rather than one Pi, and around roles rather than a single owner.
+MiniHub keeps growing. MiniCraft joined, MiniGate is coming, and one day friends on the VPN should be able to see whether their game server is up. So MinisButler is built around machines rather than one Pi, and around roles rather than a single owner.
 
 It also keeps track of when each person on the VPN connects. That's data about my friends, and I don't want to be the only one who can see it: everyone should have access to what's stored about them. Until that's built, the [list of what it stores](#what-it-stores-about-people) is here.
 
@@ -173,6 +171,9 @@ minisbutler:
     - /mnt/ssd/backup-report:/host/backup-report:ro
     - /mnt/ssd/reboot:/host/reboot:ro
   restart: unless-stopped
+  dns:
+    # Pi-hole, which resolves mini.craft
+    - 172.20.0.3
   networks:
     - minilab
     - docker-proxy
@@ -180,7 +181,7 @@ minisbutler:
     docker-socket-proxy:
       condition: service_healthy
     mariadb:
-      condition: service_started
+      condition: service_healthy
   label_file: ./definition-labels/interface/minisbutler.labels
 ```
 
