@@ -30,7 +30,6 @@ export interface MoonrakerSourceConfig {
   moonrakerUrl: string;
   mainsailUrl: string | null;
   crowsnestUrl: string | null;
-  vpnPeer: string | null;
 }
 
 export interface MachineConfig {

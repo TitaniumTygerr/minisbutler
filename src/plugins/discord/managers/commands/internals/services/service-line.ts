@@ -1,5 +1,6 @@
 import { HealthStatus } from "../../../../../../commons/types/health-status.ts";
 import type { ServiceStatus } from "../../../../../../commons/types/service-status.ts";
+import { composeServiceLine } from "./compose-service-line.ts";
 
 type ServiceLine = { kind: "detailed"; text: string } | { kind: "stopped"; label: string };
 
@@ -12,11 +13,6 @@ const HEALTH_DISPLAY: Record<HealthStatus, [string, string]> = {
   [HealthStatus.Unhealthy]: ["❤️‍🩹", "`unhealthy`"],
 };
 
-const composeLine = (dot: string, name: string, parts: string[]) => {
-  const kept = parts.filter((part) => part !== "");
-  return kept.length === 0 ? `${dot} ${name}` : `${dot} ${name} — ${kept.join(" · ")}`;
-};
-
 const restartsText = (restartCount: number) => (restartCount === 0 ? "" : `🔁 ${restartCount}`);
 
 export const serviceLine = (service: ServiceStatus, details: string | null): ServiceLine => {
@@ -27,8 +23,8 @@ export const serviceLine = (service: ServiceStatus, details: string | null): Ser
 
   if (service.state === "running") {
     const [dot, note] = HEALTH_DISPLAY[service.health];
-    return { kind: "detailed", text: composeLine(dot, name, [note, details ?? "", restartsText(service.restartCount)]) };
+    return { kind: "detailed", text: composeServiceLine(dot, name, [note, details ?? "", restartsText(service.restartCount)]) };
   }
 
-  return { kind: "detailed", text: composeLine("🔴", name, [`\`${service.state}\``, restartsText(service.restartCount)]) };
+  return { kind: "detailed", text: composeServiceLine("🔴", name, [`\`${service.state}\``, restartsText(service.restartCount)]) };
 };

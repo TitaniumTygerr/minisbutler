@@ -17,12 +17,10 @@ export class MachinePanelManager {
     const canSeeVpn = roleHasPermission(user.role, Permission.ViewVpn);
 
     const snapshot = await core.machines.getSnapshot(machine.id);
-    const vpnPeer = machine.moonraker?.vpnPeer ?? null;
 
     return {
       machine,
       snapshot,
-      printerPeer: vpnPeer && canSeeVpn ? core.machines.findVpnPeer(vpnPeer) : null,
       peers: machine.wireguard && canSeeVpn ? machine.wireguard.getPeers() : null,
       canControl: roleHasPermission(user.role, Permission.ControlServices),
       actionError,

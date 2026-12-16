@@ -1,7 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 import { UserFacingError } from "../../commons/errors/user-facing-error.ts";
 import type { Actor } from "../../commons/types/actor.ts";
-import type { PeerInfo } from "../../commons/types/peer-info.ts";
 import type { ServiceAction } from "../../commons/types/service-action.ts";
 import type { ServiceStatus } from "../../commons/types/service-status.ts";
 import type { Config } from "../../core/config/types/config.ts";
@@ -53,14 +52,6 @@ export class MachinesManager {
     const current = this.snapshots.get(machine.id);
     if (!current || snapshot.at >= current.at) this.snapshots.set(machine.id, snapshot);
     return snapshot;
-  };
-
-  findVpnPeer = (name: string): PeerInfo | null => {
-    for (const machine of this.machines) {
-      const peer = machine.wireguard?.getPeers().find((p) => p.name === name);
-      if (peer) return peer;
-    }
-    return null;
   };
 
   controlService = async (machineId: string, serviceId: string, action: ServiceAction, actor: Actor): Promise<ServiceStatus> => {

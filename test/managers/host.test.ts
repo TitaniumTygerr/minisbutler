@@ -6,6 +6,7 @@ import { sleep } from "../../src/commons/helpers/sleep.ts";
 import { HostManager } from "../../src/managers/host/host-manager.ts";
 import { computeCpuPercent } from "../../src/managers/host/internals/compute-cpu-percent.ts";
 import { parseBootTime } from "../../src/managers/host/internals/parse-boot-time.ts";
+import { parseCpuCount } from "../../src/managers/host/internals/parse-cpu-count.ts";
 import { parseCpuTimes } from "../../src/managers/host/internals/parse-cpu-times.ts";
 import { parseMeminfo } from "../../src/managers/host/internals/parse-meminfo.ts";
 
@@ -24,6 +25,13 @@ describe("parseCpuTimes", () => {
 
   it("renvoie null sans ligne cpu", () => {
     expect(parseCpuTimes("intr 0\n")).toBeNull();
+  });
+});
+
+describe("parseCpuCount", () => {
+  it("compte les lignes cpuN, sans la ligne agrégée", () => {
+    expect(parseCpuCount(PROC_STAT)).toBe(1);
+    expect(parseCpuCount(`cpu  1 2 3\ncpu0 1\ncpu1 1\ncpu2 1\ncpu3 1\n`)).toBe(4);
   });
 });
 

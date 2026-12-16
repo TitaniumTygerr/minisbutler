@@ -8,6 +8,7 @@ import type { HostResources } from "../../commons/types/host-resources.ts";
 import type { DiskConfig, HostSourceConfig } from "../../core/config/types/config.ts";
 import { computeCpuPercent } from "./internals/compute-cpu-percent.ts";
 import { parseBootTime } from "./internals/parse-boot-time.ts";
+import { parseCpuCount } from "./internals/parse-cpu-count.ts";
 import { parseCpuTimes } from "./internals/parse-cpu-times.ts";
 import { parseMeminfo } from "./internals/parse-meminfo.ts";
 import { readDiskUsage } from "./internals/read-disk-usage.ts";
@@ -50,13 +51,15 @@ export class HostManager {
   private getBootTime = async (): Promise<Date | null> => parseBootTime(await this.read("proc/stat"));
 
   private getResources = async (): Promise<HostResources> => {
-    const cpuPercent = await this.getCpuPercent();
+    const procStat = await this.read("proc/stat");
+    const cpuPercent = this.averageCpuPercent(procStat);
     const mem = parseMeminfo(await this.read("proc/meminfo"));
     if (!mem) throw new Error("Format de /proc/meminfo inattendu");
 
     const memUsedMB = mem.totalMB - mem.availableMB;
     return {
       cpuPercent,
+      cpuCount: parseCpuCount(procStat),
       memUsedMB,
       memTotalMB: mem.totalMB,
       memPercent: round((memUsedMB / mem.totalMB) * 100),
@@ -64,19 +67,14 @@ export class HostManager {
   };
 
   // Moyenne depuis le relevé précédent (depuis le boot pour le premier) : une fenêtre courte tombait sur les docker stats du même relevé.
-  private getCpuPercent = async (): Promise<number> => {
+  private averageCpuPercent = (procStat: string): number => {
     const last = this.lastCpu;
     if (last && Date.now() - last.at < CPU_MIN_WINDOW_MS) return last.percent;
-    const times = await this.readCpuTimes();
+    const times = parseCpuTimes(procStat);
+    if (!times) throw new Error("Format de /proc/stat inattendu");
     const percent = computeCpuPercent(last?.times ?? [], times);
     this.lastCpu = { times, at: Date.now(), percent };
     return percent;
-  };
-
-  private readCpuTimes = async (): Promise<number[]> => {
-    const times = parseCpuTimes(await this.read("proc/stat"));
-    if (!times) throw new Error("Format de /proc/stat inattendu");
-    return times;
   };
 
   private getDisks = async (): Promise<DiskUsage[]> => {

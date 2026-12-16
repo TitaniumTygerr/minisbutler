@@ -1,15 +1,13 @@
 import { HealthStatus } from "../../../../../commons/types/health-status.ts";
 import type { ServiceStatus } from "../../../../../commons/types/service-status.ts";
-import type { Level } from "../../../../../dictionaries/levels/types/level.ts";
-
-type ServiceLevel = Level | "off";
+import type { ServiceLevel } from "../../../../../dictionaries/levels/types/service-level.ts";
 
 interface ServiceLevelInfo {
   level: ServiceLevel;
   text: string;
 }
 
-export const serviceLevel = (service: ServiceStatus): ServiceLevelInfo => {
+export const dockerServiceLevel = (service: ServiceStatus): ServiceLevelInfo => {
   switch (service.state) {
     case "running":
       if (service.health === HealthStatus.Unhealthy) return { level: "danger", text: "en mauvaise santé" };

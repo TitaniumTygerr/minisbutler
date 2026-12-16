@@ -1,7 +1,7 @@
 import type { ServiceOverview } from "../../../../../commons/types/service-overview.ts";
 import { groupByCategory } from "../../../../../dictionaries/service-categories/derived/group-by-category.ts";
 import { CATEGORY_LABELS } from "../../../../../dictionaries/service-categories/service-categories-dictionary.ts";
-import { ServiceRow } from "./service-row.tsx";
+import { DockerServiceRow } from "./docker-service-row.tsx";
 
 interface ServicesListProps {
   services: ServiceOverview[];
@@ -19,7 +19,7 @@ export const ServicesList = ({ services, canControl }: ServicesListProps) => {
           <h3>{CATEGORY_LABELS[category]}</h3>
           <ul class="services">
             {items.map((service) => (
-              <ServiceRow key={service.definition.id} service={service} canControl={canControl} />
+              <DockerServiceRow key={service.definition.id} service={service} canControl={canControl} />
             ))}
           </ul>
         </section>

@@ -41,7 +41,6 @@ export const loadMachineConfig = (machine: MachineId, env: EnvReader): MachineCo
           moonrakerUrl: env.required(v("MOONRAKER_URL")),
           mainsailUrl: env.nullable(v("MAINSAIL_URL")),
           crowsnestUrl: env.nullable(v("CROWSNEST_URL")),
-          vpnPeer: env.nullable(v("VPN_PEER")),
         }
       : null,
   };

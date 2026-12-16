@@ -12,7 +12,7 @@ export const printerSamples = (machine: MachineId, printer: PrinterOverview, at:
   const samples: MetricSample[] = [];
   const add = (subject: string, metric: MetricName, value: number) => samples.push({ machine, subject, metric, value, at });
 
-  if (printer.cpuPercent !== null) add(MACHINE_SUBJECT, MetricName.Cpu, printer.cpuPercent);
+  if (printer.resources) add(MACHINE_SUBJECT, MetricName.Cpu, printer.resources.cpuPercent);
   if (printer.cpuTempC !== null) add(MACHINE_SUBJECT, MetricName.Temperature, printer.cpuTempC);
   if (printer.storage) add(diskSubject(PRINTER_STORAGE_DISK_ID), MetricName.Disk, printer.storage.percent);
 

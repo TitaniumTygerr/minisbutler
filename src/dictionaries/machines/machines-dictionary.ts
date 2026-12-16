@@ -13,7 +13,7 @@ export const MACHINES = {
 
   [MachineId.MiniCraft]: {
     label: "MiniCraft",
-    emoji: "🖨️",
+    emoji: "🪄",
     description: "Raspberry Pi 4 : impression 3D avec Klipper, Moonraker et Mainsail",
     envPrefix: "MINICRAFT",
     sources: [SourceKind.Moonraker],

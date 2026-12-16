@@ -22,7 +22,8 @@ export const MachinePanel = ({ data }: { data: MachinePanelData }) => {
         </p>
       )}
       {snapshot.host && <HostMeters host={snapshot.host} />}
-      {snapshot.printer && <PrinterStatus printer={snapshot.printer} peer={data.printerPeer} />}
+      {snapshot.host && snapshot.services && <hr class="section-separator" />}
+      {snapshot.printer && <PrinterStatus printer={snapshot.printer} />}
       {snapshot.services &&
         ("error" in snapshot.services ? (
           <p class="flash flash-error">Docker ne répond pas : {snapshot.services.error}</p>
