@@ -2,6 +2,8 @@
 
 The butler of MiniHub, my homelab. It watches my machines, keeps their history, alerts me on Discord, and lets me check on things and restart services from Discord or a browser. It replaces minilab-helper, the Discord bot I wrote twice before (in TypeScript, then in Gleam).
 
+![The dashboard's overview: MiniLab's panel and the journal](docs/screenshots/overview.png)
+
 ## What this is
 
 - **One Node app, three parts.** A Core collects data from the machines, stores it in MariaDB and raises events. A web dashboard and a Discord bot sit on top of it, as plugins running in the same process.
@@ -91,6 +93,13 @@ For now, only the owner and admins can see this. Letting everyone see their own 
 
 Pages are rendered on the server with Preact. The only JavaScript in the browser is htmx. The layout works on phones and tablets.
 
+![The metrics page: MiniLab's charts over 24 hours, and its services](docs/screenshots/metrics.png)
+
+<p align="center">
+  <img src="docs/screenshots/mobile-overview.png" alt="The overview on a phone" width="300">
+  <img src="docs/screenshots/mobile-menu.png" alt="The metrics on a phone, with the menu open" width="300">
+</p>
+
 ## The Discord bot
 
 | Command                       | What it does                                                        |
@@ -104,7 +113,14 @@ Pages are rendered on the server with Preact. The only JavaScript in the browser
 
 Replies are only visible to the person who asked. `/start` only suggests stopped services, `/stop` only running ones, and only services labeled `minilab.controllable=true` show up.
 
+<p align="center">
+  <img src="docs/screenshots/discord-overview.png" alt="The reply to /overview for MiniLab" width="400">
+  <img src="docs/screenshots/discord-control.png" alt="Jellyfin started then stopped from Discord, with the replies and the alerts" width="400">
+</p>
+
 It also sends DMs on its own: when MinisButler starts, when a service stops, changes health or keeps restarting, when a service is controlled from Discord or the dashboard, when a disk fills up, when a VPN peer connects or disconnects, when Docker stops answering, and after each nightly backup.
+
+![Alerts: MinisButler started, a service stopped, a VPN peer disconnected](docs/screenshots/discord-alerts.png)
 
 ## Roles
 
