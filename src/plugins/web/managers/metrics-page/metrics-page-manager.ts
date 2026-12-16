@@ -44,7 +44,9 @@ export class MetricsPageManager {
 
     const subjects = await core.metrics.listSubjects(machine.id, from);
     const diskLabels = new Map(machine.host?.disks.map((disk) => [disk.id, disk.label]) ?? []);
-    const services = new Map((await machine.docker?.listServices().catch(() => []))?.map((s) => [s.definition.id, s.definition]) ?? []);
+    const snapshot = await core.machines.getSnapshot(machine.id);
+    const serviceList = snapshot.services && "list" in snapshot.services ? snapshot.services.list : [];
+    const services = new Map(serviceList.map((s) => [s.definition.id, s.definition]));
 
     const diskIds = subjects.map(parseDiskSubject).filter(isDefined).sort();
     const serviceIds = subjects.map(parseServiceSubject).filter(isDefined);

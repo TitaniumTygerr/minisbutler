@@ -11,15 +11,15 @@ export const handleResources: CommandHandler = async (_interaction, { core }) =>
   if (machines.length === 0) return [{ content: "➖ Aucune machine n'a de services Docker." }];
 
   return Promise.all(
-    machines.map(async ({ id, definition, host }) => {
-      const temperature = host ? await host.getTemperature().catch(() => null) : null;
-      const header = [`## 📈 Ressources — ${definition.emoji} ${definition.label}`, ...(host ? [temperatureText(temperature)] : [])];
-      try {
-        const services = await core.machines.getServices(id);
-        return { content: buildServicesMessage(header, services, (service) => resourceDetails(service.usage, true)) };
-      } catch (err) {
-        return { content: [...header, dockerUnreachableText(err)].join("\n") };
-      }
+    machines.map(async ({ id, definition }) => {
+      const snapshot = await core.machines.getSnapshot(id);
+      const services = snapshot.services!;
+      const header = [
+        `## 📈 Ressources — ${definition.emoji} ${definition.label}`,
+        ...(snapshot.host ? [temperatureText(snapshot.host.temperatureC)] : []),
+      ];
+      if ("error" in services) return { content: [...header, dockerUnreachableText(services.error)].join("\n") };
+      return { content: buildServicesMessage(header, services.list, (service) => resourceDetails(service.usage, true)) };
     }),
   );
 };

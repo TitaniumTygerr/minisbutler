@@ -18,9 +18,10 @@ export const listServiceChoices = async (
   const query = typed.trim().toLowerCase();
 
   const perMachine = await Promise.all(
-    machines.map(async ({ id, definition, docker }) => {
-      const services = await docker.listServices().catch(() => []);
-      return services
+    machines.map(async ({ id, definition }) => {
+      const { services } = await core.machines.getSnapshot(id);
+      const list = services && "list" in services ? services.list : [];
+      return list
         .filter((service) => service.definition.controllable && isRelevantFor(service, action))
         .map((service) => ({
           name: `${service.definition.emoji} ${service.definition.label}${machines.length > 1 ? ` — ${definition.label}` : ""}`.slice(

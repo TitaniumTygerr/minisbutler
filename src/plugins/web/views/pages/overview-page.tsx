@@ -2,7 +2,7 @@ import type { RequestUser } from "../../auth/types/request-user.ts";
 import type { Machine } from "../../../../managers/machines/types/machine.ts";
 import { PageLayout } from "../layouts/page-layout.tsx";
 
-const REFRESH = "every 30s";
+const REFRESH = "every 60s";
 
 interface OverviewPageProps {
   user: RequestUser;

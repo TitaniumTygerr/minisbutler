@@ -50,7 +50,7 @@ flowchart LR
     core --> bot <--> discord
 ```
 
-- **The Core** reads each source on a schedule, stores metrics and events in MariaDB, and publishes every event on an in-process bus.
+- **The Core** reads each machine once a minute and keeps that snapshot, the only one both plugins read. It stores metrics and events in MariaDB, and publishes every event on an in-process bus.
 - **The web plugin** renders pages on the server and refreshes them with htmx.
 - **The Discord plugin** answers slash commands and turns events into DMs.
 
@@ -85,7 +85,7 @@ For now, only the owner and admins can see this. Letting everyone see their own 
 
 ## The dashboard
 
-- **Overview**: one panel per machine, refreshed every 30 seconds. Host resources and disks, services grouped by category with start, stop and restart buttons, VPN peers, and the printer's state. A journal of recent events sits below.
+- **Overview**: one panel per machine, refreshed every minute from the Core's latest snapshot. Host resources and disks, services grouped by category with start, stop and restart buttons, VPN peers, and the printer's state. A journal of recent events sits below.
 - **Metrics**: charts over 6 hours, 24 hours, 7 days or 30 days, for the host and for each service.
 - **Sign-in with Discord**, asking for the `identify` scope only. The session lives in an encrypted cookie for 30 days.
 

@@ -9,13 +9,11 @@ export const handleStatus: CommandHandler = async (_interaction, { core }) => {
   if (machines.length === 0) return [{ content: "➖ Aucune machine n'a de services Docker." }];
 
   return Promise.all(
-    machines.map(async ({ definition, docker }) => {
+    machines.map(async ({ id, definition }) => {
       const header = `## 📊 Statut — ${definition.emoji} ${definition.label}`;
-      try {
-        return { content: buildServicesMessage([header], await docker.listServices()) };
-      } catch (err) {
-        return { content: `${header}\n${dockerUnreachableText(err)}` };
-      }
+      const services = (await core.machines.getSnapshot(id)).services!;
+      if ("error" in services) return { content: `${header}\n${dockerUnreachableText(services.error)}` };
+      return { content: buildServicesMessage([header], services.list) };
     }),
   );
 };

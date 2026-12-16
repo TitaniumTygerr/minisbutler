@@ -1,4 +1,9 @@
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { sleep } from "../../src/commons/helpers/sleep.ts";
+import { HostManager } from "../../src/managers/host/host-manager.ts";
 import { computeCpuPercent } from "../../src/managers/host/internals/compute-cpu-percent.ts";
 import { parseBootTime } from "../../src/managers/host/internals/parse-boot-time.ts";
 import { parseCpuTimes } from "../../src/managers/host/internals/parse-cpu-times.ts";
@@ -51,5 +56,26 @@ describe("parseMeminfo", () => {
 
   it("renvoie null s'il manque une valeur", () => {
     expect(parseMeminfo("MemTotal: 1024 kB\n")).toBeNull();
+  });
+});
+
+describe("HostManager", () => {
+  it("donne le CPU moyen depuis le boot, puis depuis le relevé précédent, réutilisé s'il date de moins de 500 ms", async () => {
+    const root = await mkdtemp(join(tmpdir(), "host-"));
+    await mkdir(join(root, "proc"));
+    await writeFile(join(root, "proc/meminfo"), "MemTotal: 2048 kB\nMemAvailable: 1024 kB\n");
+    const writeCpu = (busy: number, idle: number) => writeFile(join(root, "proc/stat"), `cpu  ${busy} 0 0 ${idle} 0\n`);
+    const cpuPercent = async (host: HostManager) => (await host.getOverview()).resources?.cpuPercent;
+    const host = new HostManager({ root, disks: [] });
+
+    await writeCpu(100, 100);
+    expect(await cpuPercent(host)).toBe(50);
+
+    await sleep(550);
+    await writeCpu(130, 170);
+    expect(await cpuPercent(host)).toBe(30);
+
+    await writeCpu(230, 170);
+    expect(await cpuPercent(host)).toBe(30);
   });
 });

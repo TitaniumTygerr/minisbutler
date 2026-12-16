@@ -1,5 +1,6 @@
 import type { EmbedBuilder } from "discord.js";
 import { isDefined } from "../../../../../../commons/helpers/is-defined.ts";
+import type { HostOverview } from "../../../../../../commons/types/host-overview.ts";
 import type { Core } from "../../../../../../core/types/core.ts";
 import { SourceKind } from "../../../../../../dictionaries/machines/types/source-kind.ts";
 import type { CommandHandler } from "../../types/command-handler.ts";
@@ -16,23 +17,17 @@ import { resourceDetails } from "../services/resource-details.ts";
 import { buildOverviewVpnEmbed } from "../vpn/build-vpn-embed.ts";
 import { listAllPeers } from "../vpn/list-all-peers.ts";
 
-const machineHeader = async ({ definition, host }: MachineWith<SourceKind.Docker>): Promise<string[]> => {
-  const title = `## 📊 Overview — ${definition.emoji} ${definition.label}`;
+const machineHeader = (title: string, host: HostOverview | null): string[] => {
   if (!host) return [title];
-  const overview = await host.getOverview();
-  return [title, `${temperatureText(overview.temperatureC)} · ${hostText(overview.resources)}`, storageText(overview.disks)].filter(
-    isDefined,
-  );
+  return [title, `${temperatureText(host.temperatureC)} · ${hostText(host.resources)}`, storageText(host.disks)].filter(isDefined);
 };
 
-const machineContent = async (core: Core, machine: MachineWith<SourceKind.Docker>): Promise<string> => {
-  const header = await machineHeader(machine);
-  try {
-    const services = await core.machines.getServices(machine.id);
-    return buildServicesMessage(header, services, (service) => resourceDetails(service.usage, false));
-  } catch (err) {
-    return [...header, dockerUnreachableText(err)].join("\n");
-  }
+const machineContent = async (core: Core, { id, definition }: MachineWith<SourceKind.Docker>): Promise<string> => {
+  const snapshot = await core.machines.getSnapshot(id);
+  const services = snapshot.services!;
+  const header = machineHeader(`## 📊 Overview — ${definition.emoji} ${definition.label}`, snapshot.host);
+  if ("error" in services) return [...header, dockerUnreachableText(services.error)].join("\n");
+  return buildServicesMessage(header, services.list, (service) => resourceDetails(service.usage, false));
 };
 
 const buildEmbeds = async (core: Core): Promise<EmbedBuilder[]> => {

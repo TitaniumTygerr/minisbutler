@@ -3,7 +3,6 @@ import { UserFacingError } from "../../commons/errors/user-facing-error.ts";
 import type { Actor } from "../../commons/types/actor.ts";
 import type { PeerInfo } from "../../commons/types/peer-info.ts";
 import type { ServiceAction } from "../../commons/types/service-action.ts";
-import type { ServiceOverview } from "../../commons/types/service-overview.ts";
 import type { ServiceStatus } from "../../commons/types/service-status.ts";
 import type { Config } from "../../core/config/types/config.ts";
 import type { DatabaseManager } from "../database/database-manager.ts";
@@ -14,12 +13,14 @@ import type { MachineId } from "../../dictionaries/machines/types/machine-id.ts"
 import type { EventsManager } from "../events/events-manager.ts";
 import { checkActionAllowed } from "./internals/check-action-allowed.ts";
 import { createMachine } from "./internals/create-machine.ts";
-import { withResourceUsage } from "./internals/with-resource-usage.ts";
+import { readSnapshot } from "./internals/read-snapshot.ts";
 import type { Machine } from "./types/machine.ts";
+import type { MachineSnapshot } from "./types/machine-snapshot.ts";
 
 export class MachinesManager {
   private readonly machines: Machine[];
   private readonly events: EventsManager;
+  private readonly snapshots = new Map<MachineId, MachineSnapshot>();
 
   constructor(config: Config, database: DatabaseManager, events: EventsManager, logger: FastifyBaseLogger) {
     this.events = events;
@@ -41,10 +42,17 @@ export class MachinesManager {
     return machine;
   };
 
-  getServices = async (id: string): Promise<ServiceOverview[]> => {
-    const { docker } = this.get(id);
-    if (!docker) return [];
-    return withResourceUsage(docker, await docker.listServices());
+  getSnapshot = async (id: string): Promise<MachineSnapshot> => {
+    const machine = this.get(id);
+    return this.snapshots.get(machine.id) ?? this.refresh(machine.id);
+  };
+
+  refresh = async (id: string): Promise<MachineSnapshot> => {
+    const machine = this.get(id);
+    const snapshot = await readSnapshot(machine);
+    const current = this.snapshots.get(machine.id);
+    if (!current || snapshot.at >= current.at) this.snapshots.set(machine.id, snapshot);
+    return snapshot;
   };
 
   findVpnPeer = (name: string): PeerInfo | null => {
@@ -64,6 +72,7 @@ export class MachinesManager {
 
     const { label, emoji } = service.definition;
     await this.events.emit(createEvent(EventKind.ServiceControlled, machine.id, serviceId, { label, emoji, action, actor }));
+    await this.refresh(machine.id);
 
     return this.findService(machineId, serviceId);
   };

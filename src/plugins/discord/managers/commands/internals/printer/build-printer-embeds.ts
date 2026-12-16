@@ -7,10 +7,10 @@ import { findPrinterPeer } from "./find-printer-peer.ts";
 
 export const buildPrinterEmbeds = (core: Core): Promise<EmbedBuilder[]> =>
   Promise.all(
-    machinesWith(core, SourceKind.Moonraker).map(async ({ definition, moonraker }) =>
+    machinesWith(core, SourceKind.Moonraker).map(async ({ id, definition, moonraker }) =>
       buildPrinterEmbed(
         `${definition.emoji} ${definition.label} — Statut & Ressources`,
-        await moonraker.getOverview(),
+        (await core.machines.getSnapshot(id)).printer!,
         findPrinterPeer(core, moonraker),
       ),
     ),
