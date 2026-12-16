@@ -11,8 +11,8 @@ export const HostMeters = ({ host }: { host: HostOverview }) => {
   return (
     <div class="meters">
       <div class="meters-row">
-        {temperatureC !== null && <Meter label="Température" value={`${formatNumber(temperatureC)} °C`} level={temperatureLevel(temperatureC)} />}
         {bootedAt && <Meter label="Allumé depuis" value={formatUptime((Date.now() - bootedAt.getTime()) / 1000)} />}
+        {temperatureC !== null && <Meter label="Température" value={`${formatNumber(temperatureC)} °C`} level={temperatureLevel(temperatureC)} />}
       </div>
       <div class="meters-row">
         <ResourceMeters resources={resources} />

@@ -19,8 +19,8 @@ export const PrinterStatus = ({ printer }: PrinterStatusProps) => {
     <>
       <div class="meters">
         <div class="meters-row">
-          {printer.cpuTempC !== null && <Meter label="Température" value={`${formatNumber(printer.cpuTempC)} °C`} level={temperatureLevel(printer.cpuTempC)} />}
           {printer.uptimeSec !== null && <Meter label="Allumé depuis" value={formatUptime(printer.uptimeSec)} />}
+          {printer.cpuTempC !== null && <Meter label="Température" value={`${formatNumber(printer.cpuTempC)} °C`} level={temperatureLevel(printer.cpuTempC)} />}
         </div>
         <div class="meters-row">
           <ResourceMeters resources={printer.resources} />
