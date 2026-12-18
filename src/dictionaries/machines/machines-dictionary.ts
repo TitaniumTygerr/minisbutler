@@ -6,8 +6,16 @@ export const MACHINES = {
   [MachineId.MiniLab]: {
     label: "MiniLab",
     emoji: "🧪",
-    description: "Raspberry Pi 4 : services, VPN et DNS",
+    description: "ThinkCentre M720q : services et serveurs de jeu",
     envPrefix: "MINILAB",
+    sources: [SourceKind.Docker, SourceKind.Host, SourceKind.Backup],
+  },
+
+  [MachineId.MiniGate]: {
+    label: "MiniGate",
+    emoji: "⛩️",
+    description: "Raspberry Pi 4 : VPN, DNS et reverse proxy",
+    envPrefix: "MINIGATE",
     sources: [SourceKind.Docker, SourceKind.Host, SourceKind.WireGuard, SourceKind.Backup],
   },
 

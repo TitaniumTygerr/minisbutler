@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sleep } from "../../src/commons/helpers/sleep.ts";
+import { FilesManager } from "../../src/managers/files/files-manager.ts";
 import { HostManager } from "../../src/managers/host/host-manager.ts";
 import { computeCpuPercent } from "../../src/managers/host/internals/compute-cpu-percent.ts";
 import { parseBootTime } from "../../src/managers/host/internals/parse-boot-time.ts";
@@ -74,7 +75,7 @@ describe("HostManager", () => {
     await writeFile(join(root, "proc/meminfo"), "MemTotal: 2048 kB\nMemAvailable: 1024 kB\n");
     const writeCpu = (busy: number, idle: number) => writeFile(join(root, "proc/stat"), `cpu  ${busy} 0 0 ${idle} 0\n`);
     const cpuPercent = async (host: HostManager) => (await host.getOverview()).resources?.cpuPercent;
-    const host = new HostManager({ root, disks: [] });
+    const host = new HostManager({ root, disks: [] }, new FilesManager(null));
 
     await writeCpu(100, 100);
     expect(await cpuPercent(host)).toBe(50);

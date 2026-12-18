@@ -33,6 +33,7 @@ export interface MoonrakerSourceConfig {
 }
 
 export interface MachineConfig {
+  probeContainer: string | null;
   docker: DockerSourceConfig | null;
   host: HostSourceConfig | null;
   wireguard: WireGuardSourceConfig | null;

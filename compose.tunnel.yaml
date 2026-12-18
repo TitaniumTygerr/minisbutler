@@ -7,8 +7,8 @@ services:
       SP_LISTENIP: 0.0.0.0
       SP_ALLOWFROM: minisbutler-app-local
       SP_ALLOWHEALTHCHECK: "true"
-      SP_ALLOW_GET: '(/containers/json|/containers/[\w.-]+/(json|stats)|/exec/[0-9a-f]+/json)'
-      SP_ALLOW_POST: '(/containers/[\w.-]+/(start|stop|restart)|/containers/wireguard/exec|/exec/[0-9a-f]+/start)'
+      SP_ALLOW_GET: '(/containers/json|/containers/[\w.-]+/(json|stats))'
+      SP_ALLOW_POST: '/containers/[\w.-]+/(start|stop|restart)'
     volumes: !override
       - /tmp/minilab-docker.sock:/var/run/docker.sock
 
@@ -19,3 +19,4 @@ services:
       MINILAB_DISKS: SSD=/indisponible/ssd
       MINILAB_BACKUP_REPORT: /indisponible/last-run.log
       MINILAB_REBOOT_PENDING: /indisponible/pending
+      MINIGATE_DOCKER_HOST: tcp://indisponible:2375

@@ -18,7 +18,7 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "db:start": "docker compose -f compose.local.yaml up -d --wait db",
     "db:stop": "docker compose -f compose.local.yaml stop db",
-    "start:docker": "npm run db:start && docker compose -f compose.local.yaml --profile app up --build --no-deps --attach app socket-proxy app",
+    "start:docker": "npm run db:start && docker compose -f compose.local.yaml --profile app up --build --no-deps --attach app socket-proxy probe app",
     "start:docker:sshtunnel": "npm run create:sshtunnel && npm run db:start && docker compose -f compose.local.yaml -f compose.tunnel.yaml --profile app up --build --no-deps --attach app socket-proxy app",
     "create:sshtunnel": "npm run -s kill:sshtunnel; ssh -fNT -o StreamLocalBindUnlink=yes -L /tmp/minilab-docker.sock:/var/run/docker.sock minilab@mini.lab",
     "kill:sshtunnel": "pkill -f '^ssh .*minilab-docker.sock'"

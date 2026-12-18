@@ -54,7 +54,10 @@ services:
       MINILAB_DISKS: Disque=/host/disk
       MINILAB_BACKUP_REPORT: /host/backup-report/last-run.log
       MINILAB_REBOOT_PENDING: /host/reboot/pending
-    volumes:
+      MINIGATE_DOCKER_HOST: tcp://socket-proxy:2375
+      MINIGATE_PROBE_CONTAINER: minisbutler-probe-local
+      MINIGATE_DISKS: Disque=/host/disk
+    volumes: &host-files
       - /proc/stat:/host/proc/stat:ro
       - /proc/meminfo:/host/proc/meminfo:ro
       - /sys/class/thermal/thermal_zone0/temp:/host/sys/class/thermal/thermal_zone0/temp:ro
@@ -77,7 +80,18 @@ services:
       minilab.emoji: 🎩
       minilab.category: interface
       socket-proxy.allow.get: '(/containers/json|/containers/[\w.-]+/(json|stats)|/exec/[0-9a-f]+/json)'
-      socket-proxy.allow.post: '(/containers/[\w.-]+/(start|stop|restart)|/containers/wireguard/exec|/exec/[0-9a-f]+/start)'
+      socket-proxy.allow.post: '(/containers/[\w.-]+/(start|stop|restart)|/containers/(wireguard|minisbutler-probe-local)/exec|/exec/[0-9a-f]+/start)'
+
+  probe:
+    image: alpine:3
+    container_name: minisbutler-probe-local
+    profiles: [app]
+    init: true
+    command: ["sleep", "infinity"]
+    user: "65534:65534"
+    read_only: true
+    network_mode: none
+    volumes: *host-files
 
 networks:
   docker-proxy:

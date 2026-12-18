@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDefined } from "../../commons/helpers/is-defined.ts";
 import { round } from "../../commons/helpers/round.ts";
@@ -6,6 +5,7 @@ import type { DiskUsage } from "../../commons/types/disk-usage.ts";
 import type { HostOverview } from "../../commons/types/host-overview.ts";
 import type { HostResources } from "../../commons/types/host-resources.ts";
 import type { DiskConfig, HostSourceConfig } from "../../core/config/types/config.ts";
+import type { FilesManager } from "../files/files-manager.ts";
 import { computeCpuPercent } from "./internals/compute-cpu-percent.ts";
 import { parseBootTime } from "./internals/parse-boot-time.ts";
 import { parseCpuCount } from "./internals/parse-cpu-count.ts";
@@ -23,10 +23,12 @@ interface CpuReading {
 
 export class HostManager {
   private readonly config: HostSourceConfig;
+  private readonly files: FilesManager;
   private lastCpu: CpuReading | null = null;
 
-  constructor(config: HostSourceConfig) {
+  constructor(config: HostSourceConfig, files: FilesManager) {
     this.config = config;
+    this.files = files;
   }
 
   get disks(): readonly DiskConfig[] {
@@ -78,10 +80,9 @@ export class HostManager {
   };
 
   private getDisks = async (): Promise<DiskUsage[]> => {
-    const disks = await Promise.all(this.config.disks.map((disk) => readDiskUsage(disk).catch(() => null)));
+    const disks = await Promise.all(this.config.disks.map((disk) => readDiskUsage(disk, this.files).catch(() => null)));
     return disks.filter(isDefined);
   };
 
-  private read = (relativePath: string): Promise<string> =>
-    readFile(join(this.config.root, relativePath), "utf8");
+  private read = (relativePath: string): Promise<string> => this.files.read(join(this.config.root, relativePath));
 }

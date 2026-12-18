@@ -12,6 +12,8 @@ export const loadMachineConfig = (machine: MachineId, env: EnvReader): MachineCo
   const has = (source: SourceKind) => sources.includes(source);
 
   return {
+    probeContainer: env.nullable(v("PROBE_CONTAINER")),
+
     docker: has(SourceKind.Docker) ? { dockerHost: env.required(v("DOCKER_HOST")) } : null,
 
     host: has(SourceKind.Host)
