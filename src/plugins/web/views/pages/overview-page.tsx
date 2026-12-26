@@ -15,6 +15,7 @@ export const OverviewPage = ({ user, machines }: OverviewPageProps) => (
       <div class="machines">
         {machines.map((machine) => (
           <details
+            open
             key={machine.id}
             id={`machine-${machine.id}`}
             class="machine-panel card"
