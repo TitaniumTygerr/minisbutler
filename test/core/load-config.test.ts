@@ -33,7 +33,7 @@ describe("loadConfig", () => {
   it("charge une config complète, avec toutes les machines", () => {
     const config = loadConfig(BASE_ENV, "1.2.3");
     expect(config.version).toBe("1.2.3");
-    expect(Object.keys(config.machines)).toEqual([MachineId.MiniLab, MachineId.MiniGate, MachineId.MiniCraft]);
+    expect(Object.keys(config.machines)).toEqual([MachineId.MiniGate, MachineId.MiniLab, MachineId.MiniCraft]);
     expect(config.publicUrl).toBe("https://butler.example.org");
     expect(config.sessionKey).toHaveLength(32);
     expect(config.machines.minilab.host?.disks.map((disk) => disk.id)).toEqual(["systeme", "ssd"]);

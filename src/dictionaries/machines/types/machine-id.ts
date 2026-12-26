@@ -1,5 +1,5 @@
 export enum MachineId {
-  MiniLab = "minilab",
   MiniGate = "minigate",
+  MiniLab = "minilab",
   MiniCraft = "minicraft",
 }
