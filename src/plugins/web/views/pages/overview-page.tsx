@@ -14,7 +14,7 @@ export const OverviewPage = ({ user, machines }: OverviewPageProps) => (
     <div class="overview">
       <div class="machines">
         {machines.map((machine) => (
-          <section
+          <details
             key={machine.id}
             id={`machine-${machine.id}`}
             class="machine-panel card"
@@ -22,10 +22,10 @@ export const OverviewPage = ({ user, machines }: OverviewPageProps) => (
             hx-trigger={`load, ${REFRESH}`}
             hx-swap="innerHTML"
           >
-            <p class="loading">
+            <summary class="panel-header loading">
               Chargement de {machine.definition.emoji} {machine.definition.label}…
-            </p>
-          </section>
+            </summary>
+          </details>
         ))}
       </div>
       <aside class="card journal">

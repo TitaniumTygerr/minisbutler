@@ -5,6 +5,7 @@ import type { MachineSnapshot } from "../../../../../managers/machines/types/mac
 export interface MachinePanelData {
   machine: Machine;
   snapshot: MachineSnapshot;
+  reachable: boolean;
   peers: PeerInfo[] | null;
   canControl: boolean;
   actionError: string | null;

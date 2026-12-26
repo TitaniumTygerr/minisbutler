@@ -1,8 +1,12 @@
 import type { Core } from "../../../../core/types/core.ts";
 import { roleHasPermission } from "../../../../dictionaries/permissions/derived/role-has-permission.ts";
 import { Permission } from "../../../../dictionaries/permissions/types/permission.ts";
+import type { MachineSnapshot } from "../../../../managers/machines/types/machine-snapshot.ts";
 import type { RequestUser } from "../../auth/types/request-user.ts";
 import type { MachinePanelData } from "./types/machine-panel-data.ts";
+
+const isReachable = (snapshot: MachineSnapshot): boolean =>
+  snapshot.printer ? snapshot.printer.reachable : snapshot.services !== null && "list" in snapshot.services;
 
 export class MachinePanelManager {
   private readonly core: Core;
@@ -21,6 +25,7 @@ export class MachinePanelManager {
     return {
       machine,
       snapshot,
+      reachable: isReachable(snapshot),
       peers: machine.wireguard && canSeeVpn ? machine.wireguard.getPeers() : null,
       canControl: roleHasPermission(user.role, Permission.ControlServices),
       actionError,

@@ -329,6 +329,7 @@ small {
 }
 
 .machine-panel {
+  display: block;
   transition: opacity 0.2s;
 }
 
@@ -345,6 +346,29 @@ small {
 
 .panel-header small {
   margin-left: auto;
+}
+
+.panel-header > .dot {
+  align-self: center;
+}
+
+.machine-panel > summary {
+  cursor: pointer;
+}
+
+.machine-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.machine-panel > summary:only-child {
+  pointer-events: none;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 /* ── Jauges ───────────────────────────────────────────────────────────── */

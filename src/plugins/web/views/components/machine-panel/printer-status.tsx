@@ -13,8 +13,6 @@ interface PrinterStatusProps {
 }
 
 export const PrinterStatus = ({ printer }: PrinterStatusProps) => {
-  if (!printer.reachable) return <p class="empty">Injoignable : VPN coupé, ou Pi éteint.</p>;
-
   return (
     <>
       <div class="meters">
