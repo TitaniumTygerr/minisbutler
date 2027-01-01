@@ -21,6 +21,7 @@ export interface EventPayloads {
   [EventKind.VpnPeerConnected]: { peer: string; handshakeAt: string };
   [EventKind.VpnPeerDisconnected]: { peer: string; handshakeAt: string };
   [EventKind.BackupReport]: { reportedAt: string; lastBootAt: string | null; entries: BackupEntry[] };
+  [EventKind.RebootScheduled]: Record<string, never>;
   [EventKind.DockerUnreachable]: { error: string };
   [EventKind.DockerRecovered]: Record<string, never>;
 }

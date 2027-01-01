@@ -18,6 +18,7 @@ export const EVENTS: Record<EventKind, EventDefinition> = {
   [EventKind.VpnPeerConnected]: { severity: EventSeverity.Info },
   [EventKind.VpnPeerDisconnected]: { severity: EventSeverity.Info },
   [EventKind.BackupReport]: { severity: EventSeverity.Info },
+  [EventKind.RebootScheduled]: { severity: EventSeverity.Info },
   [EventKind.DockerUnreachable]: { severity: EventSeverity.Danger },
   [EventKind.DockerRecovered]: { severity: EventSeverity.Success },
 };

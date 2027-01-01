@@ -7,6 +7,8 @@ import { CommandsManager } from "./managers/commands/commands-manager.ts";
 import { NotificationsManager } from "./managers/notifications/notifications-manager.ts";
 import type { DiscordContext } from "./types/discord-context.ts";
 
+const LOGIN_RETRY_MS = 30_000;
+
 const discordPlugin = async (app: FastifyInstance): Promise<void> => {
   const context: DiscordContext = { core: app.core, logger: app.log.child({ plugin: "discord" }) };
   const { logger } = context;
@@ -37,11 +39,18 @@ const discordPlugin = async (app: FastifyInstance): Promise<void> => {
   client.on(Events.Error, (err) => logger.error({ err }, "Erreur du client Discord"));
   client.on(Events.Warn, (message) => logger.warn(message));
 
-  app.addHook("onReady", async () => {
-    client.login(token).catch((err: unknown) => logger.error({ err }, "Connexion à Discord impossible"));
-  });
+  let loginRetry: NodeJS.Timeout | undefined;
+  const login = (): void => {
+    client.login(token).catch((err: unknown) => {
+      logger.error({ err }, "Connexion à Discord impossible, nouvel essai dans 30 s");
+      loginRetry = setTimeout(login, LOGIN_RETRY_MS);
+    });
+  };
+
+  app.addHook("onReady", async () => login());
 
   app.addHook("onClose", async () => {
+    clearTimeout(loginRetry);
     unsubscribe();
     await client.destroy();
   });

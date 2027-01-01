@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BackupStatus } from "../../src/commons/types/backup-report.ts";
-import { isRebootPending } from "../../src/managers/backup/internals/is-reboot-pending.ts";
+import { BackupManager } from "../../src/managers/backup/backup-manager.ts";
+import type { FilesManager } from "../../src/managers/files/files-manager.ts";
 import { parseBackupReport } from "../../src/managers/backup/internals/parse-backup-report.ts";
+import { parseRebootPending } from "../../src/managers/backup/internals/parse-reboot-pending.ts";
 
 describe("parseBackupReport", () => {
   it("lit un vrai last-run.log", () => {
@@ -32,19 +34,38 @@ describe("parseBackupReport", () => {
   });
 });
 
-describe("isRebootPending", () => {
+describe("parseRebootPending", () => {
   const now = new Date(1_796_094_000 * 1000);
 
-  it("retient le rapport quand un reboot récent est prévu", () => {
-    expect(isRebootPending(String(1_796_094_000 - 60), now)).toBe(true);
+  it("lit un reboot récent", () => {
+    expect(parseRebootPending(String(1_796_094_000 - 60), now)).toEqual(new Date((1_796_094_000 - 60) * 1000));
   });
 
   it("ignore un marqueur de plus de 6 h", () => {
-    expect(isRebootPending(String(1_796_094_000 - 21_600), now)).toBe(false);
+    expect(parseRebootPending(String(1_796_094_000 - 21_600), now)).toBeNull();
   });
 
   it("ignore un marqueur illisible", () => {
-    expect(isRebootPending("", now)).toBe(false);
-    expect(isRebootPending("bientôt", now)).toBe(false);
+    expect(parseRebootPending("", now)).toBeNull();
+    expect(parseRebootPending("bientôt", now)).toBeNull();
+  });
+});
+
+describe("BackupManager.readNewReboot", () => {
+  const scheduledAt = 1_796_094_000;
+  const now = new Date((scheduledAt + 60) * 1000);
+  const files = { read: async () => String(scheduledAt) } as unknown as FilesManager;
+  const config = { reportPath: "/report", rebootPendingPath: "/pending" };
+
+  it("annonce un reboot prévu une seule fois", async () => {
+    const backup = new BackupManager(config, files);
+    const bootedAt = new Date((scheduledAt - 86_400) * 1000);
+    expect(await backup.readNewReboot(bootedAt, now)).toEqual(new Date(scheduledAt * 1000));
+    expect(await backup.readNewReboot(bootedAt, now)).toBeNull();
+  });
+
+  it("n'annonce pas un reboot déjà passé", async () => {
+    const backup = new BackupManager(config, files);
+    expect(await backup.readNewReboot(new Date((scheduledAt + 30) * 1000), now)).toBeNull();
   });
 });

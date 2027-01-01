@@ -11,6 +11,7 @@ export enum EventKind {
   VpnPeerConnected = "vpn.peer-connected",
   VpnPeerDisconnected = "vpn.peer-disconnected",
   BackupReport = "backup.report",
+  RebootScheduled = "reboot.scheduled",
   DockerUnreachable = "docker.unreachable",
   DockerRecovered = "docker.recovered",
 }

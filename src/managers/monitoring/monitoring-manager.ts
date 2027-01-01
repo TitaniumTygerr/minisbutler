@@ -145,11 +145,15 @@ export class MonitoringManager {
 
   private pollBackup = async (machine: Machine): Promise<void> => {
     const now = new Date();
+    const { host } = await this.deps.machines.getSnapshot(machine.id);
+    const lastBootAt = host?.bootedAt ?? null;
+    if (lastBootAt && (await machine.backup!.readNewReboot(lastBootAt, now))) {
+      await this.emit([createEvent(EventKind.RebootScheduled, machine.id, "", {}, now)]);
+    }
+
     const report = await machine.backup!.readNewReport(now);
     if (!report) return;
 
-    const { host } = await this.deps.machines.getSnapshot(machine.id);
-    const lastBootAt = host?.bootedAt ?? null;
     await this.emit([
       createEvent(
         EventKind.BackupReport,

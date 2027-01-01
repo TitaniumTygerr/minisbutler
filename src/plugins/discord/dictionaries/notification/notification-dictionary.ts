@@ -5,6 +5,8 @@ import { BackupStatus } from "../../../../commons/types/backup-report.ts";
 import { ServiceAction } from "../../../../commons/types/service-action.ts";
 import type { ButlerEvent } from "../../../../dictionaries/events/types/butler-event.ts";
 import { EventKind } from "../../../../dictionaries/events/types/event-kind.ts";
+import { MACHINES } from "../../../../dictionaries/machines/machines-dictionary.ts";
+import type { MachineId } from "../../../../dictionaries/machines/types/machine-id.ts";
 import { ACTION_VERBS } from "../../../../dictionaries/service-actions/service-actions-dictionary.ts";
 import { CommandName } from "../command/types/command-name.ts";
 
@@ -27,6 +29,8 @@ const BACKUP_EMOJIS: Record<BackupStatus, string> = {
 };
 
 type Renderers = { [K in EventKind]: (event: ButlerEvent<K>) => string };
+
+const machineName = (machine: MachineId | null): string => `${MACHINES[machine!].emoji} ${MACHINES[machine!].label}`;
 
 export const NOTIFICATIONS: Renderers = {
   [EventKind.ButlerStarted]: ({ payload: p }) =>
@@ -64,15 +68,18 @@ export const NOTIFICATIONS: Renderers = {
   [EventKind.VpnPeerDisconnected]: ({ payload: p }) =>
     `🔴 *Déconnexion VPN :* **${p.peer}** [${formatDateFr(new Date(p.handshakeAt))}]`,
 
-  [EventKind.BackupReport]: ({ payload: p, at }) =>
+  [EventKind.BackupReport]: ({ machine, payload: p, at }) =>
     [
-      `🛠️ **Rapport de maintenance — ${formatDateFr(at)}**`,
+      `🛠️ **Rapport de maintenance ${machineName(machine)} — ${formatDateFr(at)}**`,
       `🔄 Dernier reboot : ${p.lastBootAt ? formatDateFr(new Date(p.lastBootAt)) : "inconnu"}`,
       `💾 Backup — ${formatDateFr(new Date(p.reportedAt))}`,
       ...p.entries.map((entry) => `${BACKUP_EMOJIS[entry.status]} ${humanize(entry.name)}`),
     ].join("\n"),
 
-  [EventKind.DockerUnreachable]: ({ payload: p }) => `⚠️ **Une erreur docker est survenue !**\n**${p.error}**`,
+  [EventKind.RebootScheduled]: ({ machine }) => `🔄 **${machineName(machine)}** va redémarrer (reboot mensuel).`,
 
-  [EventKind.DockerRecovered]: () => "✅ Docker répond de nouveau.",
+  [EventKind.DockerUnreachable]: ({ machine, payload: p }) =>
+    `⚠️ **Une erreur docker est survenue sur ${machineName(machine)} !**\n**${p.error}**`,
+
+  [EventKind.DockerRecovered]: ({ machine }) => `✅ Docker répond de nouveau sur ${machineName(machine)}.`,
 };

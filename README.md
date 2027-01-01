@@ -69,6 +69,7 @@ MinisButler runs on MiniLab, and reads MiniLab's host files from its own contain
 | WireGuard peers      | 15 s            | Connected, and disconnected after 5 min without a handshake.                     |
 | Printer (Moonraker)  | 1 min           | —                                                                                |
 | Backup report        | 5 min           | A summary of each nightly backup, held back while a reboot is pending (6 h max). |
+| Reboot marker        | 5 min           | The monthly reboot is coming (once, before the reboot).                          |
 | Docker               | on every read   | Unreachable, then back (one alert per change, not one per read).                 |
 
 **Metrics**: CPU, RAM and temperature of the host, disk usage, and CPU and RAM of each service. Raw readings, one per minute, are kept 48 hours. Averages, minimums and maximums per 5-minute slice are kept 30 days.

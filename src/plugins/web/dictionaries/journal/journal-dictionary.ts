@@ -23,6 +23,7 @@ export const JOURNAL: Describers = {
     const failed = p.entries.filter((e) => e.status === BackupStatus.Failed || e.status === BackupStatus.Missing).length;
     return `🛠️ Sauvegarde du ${formatDateFr(new Date(p.reportedAt))} : ${p.entries.length} service(s)${failed > 0 ? `, ${failed} en échec` : ", tout va bien"}`;
   },
+  [EventKind.RebootScheduled]: () => "🔄 Reboot mensuel imminent",
   [EventKind.DockerUnreachable]: ({ payload: p }) => `⚠️ Docker ne répond plus : ${p.error}`,
   [EventKind.DockerRecovered]: () => "✅ Docker répond de nouveau",
 };
